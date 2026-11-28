@@ -1,9 +1,6 @@
 using Il2Cpp;
-using Il2CppTLD.AddressableAssets;
-using Il2CppTLD.Scenes;
 using MelonLoader;
 using UnityEngine;
-using UnityEngine.ResourceManagement.ResourceLocations;
 using Il2CppCollection = Il2CppSystem.Collections.Generic;
 using Scene = UnityEngine.SceneManagement;
 
@@ -27,30 +24,47 @@ namespace DeveloperConsole {
         }
 
         private static void AddConsoleCommands() {
-            uConsole.RegisterCommand("scene_name", new Action(() => uConsoleLog.Add(Scene.SceneManager.GetActiveScene().name)));
+            Register("scene_name", () => uConsoleLog.Add(Scene.SceneManager.GetActiveScene().name));
+            Register("scene_list", ListScenes);
+            Register("parameter_list", ListParameters);
+            Register("pos", GetPosition);
+            Register("tp", Teleport);
+            Register("gear_list", ListGear);
+            Register("gear_search", SearchGear);
+        }
 
-            uConsole.RegisterCommand("scene_list", new Action(ListScenes));
-
-            uConsole.RegisterCommand("parameter_list", new Action(ListParameters));
-
-            uConsole.RegisterCommand("pos", new Action(GetPosition));
-
-            uConsole.RegisterCommand("tp", new Action(Teleport));
-
-            uConsole.RegisterCommand("gear_list", new Action(ListGear));
-
-            uConsole.RegisterCommand("gear_search", new Action(SearchGear));
+        /// <summary>
+        /// Registers a console command whose handler reports failures in the console instead of
+        /// throwing into the game. Game members differ between the survival and story builds, so a
+        /// command can hit an API that the running build does not have.
+        /// </summary>
+        private static void Register(string command, Action handler) {
+            uConsole.RegisterCommand(command, new Action(() => {
+                try {
+                    handler();
+                } catch (Exception ex) when (ConsoleBootstrap.IsMissingApi(ex)) {
+                    uConsoleLog.Add($"'{command}' is not available in this game build.");
+                    MelonLogger.Warning($"Command '{command}' needs an API this game build lacks: {ex.Message}");
+                } catch (Exception ex) {
+                    uConsoleLog.Add($"'{command}' failed: {ex.GetType().Name}: {ex.Message}");
+                    MelonLogger.Warning($"Command '{command}' failed: {ex}");
+                }
+            }));
         }
 
         private static void ListScenes() {
-            Il2CppCollection.List<IResourceLocation> scenes = AssetHelper.FindAllAssetsLocations<SceneSet>().Cast<Il2CppCollection.List<IResourceLocation>>();
-
-            List<string> sceneNames = new List<string>(scenes.Count);
-            foreach (IResourceLocation sceneResource in scenes) {
-                sceneNames.Add(sceneResource.PrimaryKey);
+            List<string> sceneNames;
+            try {
+                sceneNames = ConsoleBootstrap.CollectSceneNames();
+            } catch (Exception ex) when (ConsoleBootstrap.IsMissingApi(ex)) {
+                uConsoleLog.Add("'scene_list' is not available in this game build (no Addressables scene catalog).");
+                return;
             }
-            sceneNames.Sort();
 
+            if (sceneNames == null || sceneNames.Count == 0) {
+                uConsoleLog.Add("No scenes found in the loaded content catalogs.");
+                return;
+            }
             foreach (string sceneName in sceneNames) {
                 uConsoleLog.Add(sceneName);
             }
