@@ -31,6 +31,8 @@ Hinterland's `map_enablegps true` is meant to show your position and heading on 
 
 ## Installing MelonLoader
 
+**You need to install MelonLoader three times.** The Long Dark is three separate games in one Steam install: the survival game (`TheLongDark\`), Wintermute Episode 5 (`TheLongDark\tld_dlc\episode5\`) and Wintermute Episodes 1 to 4 (`TheLongDark\tld_dlc\wintermute\`). Each has its own `tld.exe`, and MelonLoader only hooks the executable it is installed next to. So repeat the steps below for every folder you want the console in, each time with its own `Mods` folder and its own copy of `DeveloperConsole.dll`. Installing into the main folder alone gives you the console in survival mode only. See "The three game builds" below for details.
+
 1. Download the official installer from https://github.com/LavaGang/MelonLoader/releases/latest, run it, and point it at the game's `tld.exe` (`...\Steam\steamapps\common\TheLongDark\tld.exe`). Use version 0.7.3 or newer; older MelonLoader versions do not support Unity 6.
 2. Launch the game once and wait for the main menu. A MelonLoader console window opens next to the game. On this first launch MelonLoader downloads Cpp2IL and the Unity dependencies and generates the game's interop assemblies into `MelonLoader\Il2CppAssemblies`, which takes a minute or two and needs an internet connection. This repeats automatically after every game update.
 3. Create a `Mods` folder in the game directory if it does not exist (MelonLoader creates it on first launch) and copy `DeveloperConsole.dll` from this repository or the releases page into it.
@@ -52,7 +54,7 @@ Since the Unity 6 update the install contains three separate games. The main gam
 | `TheLongDark\tld_dlc\episode5\` | Wintermute Episode 5 | 2.56 |
 | `TheLongDark\tld_dlc\wintermute\` | Wintermute Episodes 1 to 4 | 2.25 |
 
-To have the console in the story episodes, install MelonLoader into `tld_dlc\episode5` and `tld_dlc\wintermute` as well: either run the installer against each folder's `tld.exe`, or copy the `MelonLoader` folder (without its `Il2CppAssemblies`, `Logs` and `Latest.log`) together with the `winhttp.dll` proxy from the main game folder. Then put `DeveloperConsole.dll` into that folder's `Mods`. Each build generates its own interop assemblies on its first launch, so expect the same one-off wait.
+To have the console in the story episodes, install MelonLoader into `tld_dlc\episode5` and `tld_dlc\wintermute` as well, so three installs in total: either run the installer against each folder's `tld.exe`, or copy the `MelonLoader` folder (without its `Il2CppAssemblies`, `Logs` and `Latest.log`) together with the `winhttp.dll` proxy from the main game folder. Then put `DeveloperConsole.dll` into that folder's `Mods`. Each build generates its own interop assemblies on its first launch, so expect the same one-off wait.
 
 Normally the story builds can only be started from the main game. Starting `tld_dlc\episode5\tld.exe` directly makes it ask Steam to relaunch the app, and Steam starts the main game instead. To launch a story build directly, copy `steam_appid.txt` from the main game folder next to that build's `tld.exe`. Steam must be running.
 
